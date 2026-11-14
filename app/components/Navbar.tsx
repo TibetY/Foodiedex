@@ -30,6 +30,7 @@ export default function Navbar() {
   const hasOwnHeader =
     location.pathname === "/dashboard" ||
     location.pathname.startsWith("/s/") ||
+    location.pathname === "/recommendations" ||
     location.pathname === "/" ||
     location.pathname === "/login" ||
     location.pathname === "/signup" ||
@@ -44,6 +45,7 @@ export default function Navbar() {
         { label: t("nav.profile"), to: "/profile" },
       ]
     : [
+        { label: t("nav.recommendations"), to: "/recommendations" },
         { label: t("nav.login"), to: "/login" },
         { label: t("nav.signup"), to: "/signup" },
       ];

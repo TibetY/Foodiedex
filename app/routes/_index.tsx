@@ -57,7 +57,12 @@ export default function Index() {
       {/* header */}
       <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, md: 4 }, padding: { xs: "14px 16px", md: "20px 44px" }, borderBottom: `2px solid ${tk.divider}` }}>
         <Box sx={{ mr: "auto", minWidth: 0 }}>
-          <Logo />
+          <Logo compact />
+        </Box>
+        {/* Short label on phones so the header stays on one line at 320px. */}
+        <Box component={Link} to="/recommendations" sx={{ fontSize: 14, fontWeight: 600, textDecoration: "none", color: tk.ink, whiteSpace: "nowrap", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{t("nav.recommendations")}</Box>
+          <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>{t("nav.recommendationsShort")}</Box>
         </Box>
         <Box component={Link} to="/login" sx={{ fontSize: 14, textDecoration: "none", color: tk.ink, display: { xs: "none", sm: "block" } }}>
           {t("nav.login")}

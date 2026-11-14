@@ -51,7 +51,7 @@ export function LogoMark({ size = 26 }: { size?: MarkSize }) {
  * rather than inheriting — the Navbar sits in an MUI AppBar, whose default
  * colour is the primary contrast text, which is near-invisible on paper.
  */
-export default function Logo({ onAccent = false }: { onAccent?: boolean }) {
+export default function Logo({ onAccent = false, compact = false }: { onAccent?: boolean; compact?: boolean }) {
   const { t } = useTranslation();
   const brand = t("brand");
 
@@ -61,7 +61,14 @@ export default function Logo({ onAccent = false }: { onAccent?: boolean }) {
       <Typography
         variant="h5"
         component="span"
-        sx={{ fontWeight: 600, letterSpacing: "-0.02em", color: onAccent ? "inherit" : "text.primary" }}
+        sx={{
+          fontWeight: 600,
+          letterSpacing: "-0.02em",
+          color: onAccent ? "inherit" : "text.primary",
+          whiteSpace: "nowrap",
+          // A crowded header keeps only the mark on the narrowest phones.
+          ...(compact && { "@media (max-width: 359.95px)": { display: "none" } }),
+        }}
       >
         {brand}
       </Typography>

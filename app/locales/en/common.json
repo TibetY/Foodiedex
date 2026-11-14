@@ -19,6 +19,8 @@
     "dashboard": "Dashboard",
     "profile": "Profile",
     "login": "Login",
+    "recommendations": "Our Recommendations",
+    "recommendationsShort": "Our picks",
     "signup": "Sign Up"
   },
   "auth": {
@@ -542,6 +544,15 @@
     "couldNotCopy": "Could not copy link",
     "editorNote": "Can add spots and rate them",
     "viewerNote": "Can see the list and the notes, but not add"
+  },
+  "recommendations": {
+    "title": "Our Recommendations",
+    "subtitle_one": "The {{count}} place we’ve been to, rated by us.",
+    "subtitle_other": "The {{count}} places we’ve been to, rated by us.",
+    "metaDescription": "The restaurants we’ve actually been to, with our ratings and notes.",
+    "startOwn": "Start your own list",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Our recommendations will show up here soon."
   },
   "shared": {
     "byline": "A list by {{name}}",

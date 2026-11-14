@@ -15,6 +15,20 @@ interface SharedListPayload {
   restaurants: RestaurantRow[] | null;
 }
 
+function toSharedList(data: unknown): SharedList | null {
+  if (!data) return null;
+  const payload = data as SharedListPayload;
+  return {
+    list: {
+      id: payload.list.id,
+      name: payload.list.name,
+      description: payload.list.description ?? undefined,
+    },
+    ownerName: payload.owner?.displayName ?? undefined,
+    restaurants: (payload.restaurants ?? []).map(rowToRestaurant),
+  };
+}
+
 /**
  * Read a public shared list by token via the SECURITY DEFINER RPC (works for
  * anonymous visitors — RLS on lists/restaurants stays closed). Returns null when
@@ -26,18 +40,24 @@ export async function getSharedList(
 ): Promise<SharedList | null> {
   const { data, error } = await supabase.rpc('get_shared_list', { _token: token });
   if (error) throw error;
-  if (!data) return null;
+  return toSharedList(data);
+}
 
-  const payload = data as SharedListPayload;
-  return {
-    list: {
-      id: payload.list.id,
-      name: payload.list.name,
-      description: payload.list.description ?? undefined,
-    },
-    ownerName: payload.owner?.displayName ?? undefined,
-    restaurants: (payload.restaurants ?? []).map(rowToRestaurant),
-  };
+/**
+ * The public "Our Recommendations" list: only the places marked been, each
+ * rated by its members' average (get_recommendations RPC, anonymous OK).
+ * Returns null when no list has been chosen, or when the RPC hasn't been
+ * created yet (supabase/recommendations.sql not run), so the page shows its
+ * empty state instead of an error.
+ */
+export async function getRecommendations(supabase: SupabaseClient): Promise<SharedList | null> {
+  const { data, error } = await supabase.rpc('get_recommendations');
+  if (error) {
+    // PGRST202: the function doesn't exist in the schema cache yet.
+    if (error.code === 'PGRST202') return null;
+    throw error;
+  }
+  return toSharedList(data);
 }
 
 /**
