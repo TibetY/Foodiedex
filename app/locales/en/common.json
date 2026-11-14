@@ -7,7 +7,8 @@
   "a11y": {
     "skipToMain": "Skip to main content",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "loadingPage": "Loading page…"
   },
   "nav": {
     "main": "Main navigation",

@@ -41,6 +41,7 @@ import { createSupabaseServerClient } from "~/supabase.server";
 import { getServerSupabaseEnv, type PublicEnv } from "~/supabaseConfig";
 import { resources, fallbackLng } from "~/i18n";
 import Navbar from "./components/Navbar";
+import SandTransition from "./components/SandTransition";
 import { EmotionStyleContext } from "~/emotionStyles";
 import tailwindHref from "~/tailwind.css?url";
 
@@ -151,6 +152,7 @@ export default function App() {
           <main id="main-content">
             <Outlet />
           </main>
+          <SandTransition />
         </KanpaiThemeProvider>
         <ScrollRestoration />
         <script
