@@ -180,7 +180,7 @@ export default function StatsPage() {
                 <BarSection tokens={t} title={tr('stats.cities')} rows={stats.cities.slice(0, 6)} emptyLabel={tr('stats.noCities')} />
                 <BarSection tokens={t} title={tr('stats.priceRange')} rows={stats.priceTiers} mono />
                 {stats.distinctions.length > 0 && (
-                  <BarSection tokens={t} title={tr('form.distinctions')} rows={stats.distinctions.slice(0, 6)} longLabels />
+                  <BarSection tokens={t} title={tr('stats.distinctionsBeen')} rows={stats.distinctions.slice(0, 6)} longLabels />
                 )}
                 <MostVisited tokens={t} title={tr('stats.mostVisited')} rows={stats.topVisited} visitsLabel={(n) => tr('dashboard.visitsCount', { count: n })} emptyLabel={tr('stats.noVisits')} />
               </Box>

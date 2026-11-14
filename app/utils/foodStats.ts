@@ -14,12 +14,15 @@ export interface FoodStats {
   ratedCount: number;
   /** Mean rating over rated places, to one decimal; null when nothing is rated. */
   averageRating: number | null;
-  /** Places carrying at least one Michelin star. */
+  /** Places you've been to that carry at least one Michelin star. */
   michelinStarredCount: number;
-  /** Sum of Michelin stars across the list. */
+  /** Sum of Michelin stars across the places you've been to. */
   totalMichelinStars: number;
+  /** Bib Gourmand places you've been to. */
   bibGourmandCount: number;
-  /** How many places hold each distinction (Michelin tiers included), most common first. */
+  /** How many places you've been to hold each distinction (Michelin tiers
+   *  included), most common first. "Want to try" places don't count: these
+   *  are the honours you've actually eaten at. */
   distinctions: LabelCount[];
   totalVisits: number;
   /** Breakdown by declared cuisine, most common first. */
@@ -97,13 +100,17 @@ export function computeFoodStats(
       ratingSum += rating;
     }
 
-    const stars = r.michelinStars ?? 0;
-    if (stars > 0) {
-      stats.michelinStarredCount += 1;
-      stats.totalMichelinStars += stars;
+    // Honours count only where you've eaten: a starred place on the wish list
+    // isn't a star you've had.
+    if ((r.status ?? 'want') === 'been') {
+      const stars = r.michelinStars ?? 0;
+      if (stars > 0) {
+        stats.michelinStarredCount += 1;
+        stats.totalMichelinStars += stars;
+      }
+      if (r.bibGourmand) stats.bibGourmandCount += 1;
+      for (const label of distinctionLabels(r)) increment(distinctionTally, label);
     }
-    if (r.bibGourmand) stats.bibGourmandCount += 1;
-    for (const label of distinctionLabels(r)) increment(distinctionTally, label);
 
     const visits = r.visitCount ?? 0;
     stats.totalVisits += visits;

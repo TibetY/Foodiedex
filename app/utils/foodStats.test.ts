@@ -20,6 +20,25 @@ describe('computeFoodStats', () => {
     expect(s.topVisited).toEqual([]);
   });
 
+  it('counts Michelin stars and distinctions only for places you have been to', () => {
+    const s = computeFoodStats([
+      make({ name: 'A', status: 'been', michelinStars: 1 }),
+      make({ name: 'B', status: 'been', michelinStars: 1 }),
+      make({ name: 'C', status: 'been', michelinStars: 1 }),
+      make({ name: 'D', status: 'been', michelinStars: 2 }),
+      make({ name: 'E', status: 'been', michelinStars: 2 }),
+      make({ name: 'F', status: 'want', michelinStars: 2, bibGourmand: false }),
+      make({ name: 'G', status: 'want', bibGourmand: true }),
+    ]);
+    expect(s.michelinStarredCount).toBe(5);
+    expect(s.totalMichelinStars).toBe(7);
+    expect(s.bibGourmandCount).toBe(0);
+    expect(s.distinctions).toEqual([
+      { label: '1 Michelin Star', count: 3 },
+      { label: '2 Michelin Stars', count: 2 },
+    ]);
+  });
+
   it('handles a single fully-specified restaurant', () => {
     const s = computeFoodStats([
       make({
