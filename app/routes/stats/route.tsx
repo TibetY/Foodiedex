@@ -15,6 +15,8 @@ import { createSupabaseServerClient } from '~/supabase.server';
 import { getLists, ensureDefaultList } from '~/services/lists.server';
 import { getRestaurants } from '~/services/restaurants.server';
 import { getProfile } from '~/services/profiles.server';
+import { getListRatings } from '~/services/ratings.server';
+import { decorate } from '~/utils/decorateRestaurant';
 import type { Restaurant } from '~/types/restaurant';
 import { computeFoodStats, type LabelCount } from '~/utils/foodStats';
 import { downloadShareCard, type ShareSize } from '~/utils/shareCard.client';
@@ -56,7 +58,17 @@ export const loader: LoaderFunction = async ({ request }) => {
     lists[0] ||
     null;
 
-  const restaurants = activeList ? await getRestaurants(supabase, activeList.id) : [];
+  const places = activeList ? await getRestaurants(supabase, activeList.id) : [];
+  // A place's rating is its members' average, as on the dashboard; the old
+  // shared column is only the fallback for places nobody has rated personally.
+  const ratings = await getListRatings(
+    supabase,
+    places.map((r) => r.id).filter((id): id is string => !!id)
+  );
+  const restaurants = places.map((r) => ({
+    ...r,
+    rating: decorate(r, r.id ? ratings[r.id] : undefined).rating,
+  }));
   const profile = await getProfile(supabase, user.id);
 
   return json<LoaderData>(
