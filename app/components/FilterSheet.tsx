@@ -93,6 +93,12 @@ export default function FilterSheet(props: FilterSheetProps) {
     (props.sort !== DEFAULT_SORT ? 1 : 0) +
     (props.sortReversed ? 1 : 0);
 
+  // A–Z by the label shown, ignoring case and accents, so a typed-in
+  // "ramen" sits between "Pizza" and "Sushi" rather than after "Vietnamese".
+  const cuisines = props.cuisineOptions
+    .map((value) => ({ value, label: tr(`cuisines.${value}`, value) }))
+    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+
   const pillSx = (selected: boolean) => ({
     display: 'inline-flex',
     alignItems: 'center',
@@ -209,9 +215,9 @@ export default function FilterSheet(props: FilterSheetProps) {
           <Box component="button" type="button" onClick={() => props.setCuisineFilter('')} sx={pillSx(!props.cuisineFilter)}>
             {tr('dashboard.anyCuisine')}
           </Box>
-          {props.cuisineOptions.map((c) => (
+          {cuisines.map(({ value: c, label }) => (
             <Box component="button" key={c} type="button" onClick={() => props.setCuisineFilter(c)} sx={pillSx(props.cuisineFilter === c)}>
-              {tr(`cuisines.${c}`, c)}
+              {label}
             </Box>
           ))}
         </Section>
