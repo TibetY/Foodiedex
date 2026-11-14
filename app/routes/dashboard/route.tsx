@@ -164,6 +164,12 @@ export const loader: LoaderFunction = async ({ request }) => {
   const requestedListId = new URL(request.url).searchParams.get('list');
 
   try {
+    // Independent queries run side by side: each is a round trip to
+    // Supabase, and one after another they added up to a noticeable wait.
+    const profilePromise = getProfile(supabase, user.id);
+    // Awaited below; this only stops an early failure elsewhere from leaving
+    // it as an unhandled rejection.
+    profilePromise.catch(() => undefined);
     let lists = await getLists(supabase, user.id);
     // Recover accounts that predate the new-user bootstrap trigger: give them a
     // default list once, then reload.
@@ -184,19 +190,23 @@ export const loader: LoaderFunction = async ({ request }) => {
     let views: ListView[] = [];
     let ratings: Record<string, RestaurantRating[]> = {};
     if (activeList) {
-      restaurants = await getRestaurants(supabase, activeList.id);
-      members = await getListMembers(supabase, activeList.id);
-      views = await getListViews(supabase, activeList.id, user.id);
-      ratings = await getListRatings(
-        supabase,
-        restaurants.map((r) => r.id).filter((id): id is string => !!id)
-      );
-      if (activeList.role === 'owner') {
-        inviteLink = await getInviteLink(supabase, activeList.id);
-        shareLink = await getShareLink(supabase, activeList.id);
-      }
+      const isOwner = activeList.role === 'owner';
+      [{ restaurants, ratings }, members, views, inviteLink, shareLink] = await Promise.all([
+        // Ratings are looked up by place id, so they follow the places.
+        getRestaurants(supabase, activeList.id).then(async (rows) => ({
+          restaurants: rows,
+          ratings: await getListRatings(
+            supabase,
+            rows.map((r) => r.id).filter((id): id is string => !!id)
+          ),
+        })),
+        getListMembers(supabase, activeList.id),
+        getListViews(supabase, activeList.id, user.id),
+        isOwner ? getInviteLink(supabase, activeList.id) : Promise.resolve(null),
+        isOwner ? getShareLink(supabase, activeList.id) : Promise.resolve(null),
+      ]);
     }
-    const profile = await getProfile(supabase, user.id);
+    const profile = await profilePromise;
 
     return json<LoaderData>(
       {
